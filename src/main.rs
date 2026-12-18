@@ -3759,6 +3759,10 @@ mod tests {
                     String::from_utf8_lossy(&o.stderr)
                 );
             }
+            for pid in &snap {
+                let o = process("sh").args(["-c", &format!("ps -o pid,ppid,pgid,stat,args -g {pid}; ps -o pid,pgid,stat,args --ppid {pid}; grep -E 'Sig(Blk|Ign)|State' /proc/{pid}/status; ls -l /proc/{pid}/fd; ps -eo pid,pgid,stat,args | grep -v grep | grep -E 'sleep|kill|git'")]).output().unwrap();
+                eprintln!("DIAG2 {}", String::from_utf8_lossy(&o.stdout));
+            }
             stop_all();
             std::thread::sleep(std::time::Duration::from_millis(500));
         }
