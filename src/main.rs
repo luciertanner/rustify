@@ -1943,7 +1943,7 @@ fn stop_all() {
     let list = RUNNING.lock().unwrap_or_else(|e| e.into_inner()).clone();
     for pid in list {
         #[cfg(unix)]
-        let _ = process("kill").args(["-TERM", &format!("-{pid}")]).status();
+        let _ = process("kill").args(["-s", "TERM", "--", &format!("-{pid}")]).status();
         #[cfg(windows)]
         let _ = process("taskkill")
             .args(["/T", "/F", "/PID", &pid.to_string()])
