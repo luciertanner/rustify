@@ -3744,7 +3744,12 @@ mod tests {
         while RUNNING.lock().unwrap().is_empty() {
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
-        stop_all();
+        // Another test's tracked process can fill RUNNING first, so the sleep may
+        // register after the first stop. Keep stopping until the worker is done.
+        while !worker.is_finished() && started.elapsed() < std::time::Duration::from_secs(10) {
+            stop_all();
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
         let result = worker.join().unwrap();
         STOP.store(false, std::sync::atomic::Ordering::SeqCst);
         assert_eq!(result.unwrap_err().to_string(), STOPPED);
