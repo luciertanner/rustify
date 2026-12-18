@@ -3760,7 +3760,7 @@ mod tests {
                 );
             }
             for pid in &snap {
-                let o = process("sh").args(["-c", &format!("ps -o pid,ppid,pgid,stat,args -g {pid}; ps -o pid,pgid,stat,args --ppid {pid}; grep -E 'Sig(Blk|Ign)|State' /proc/{pid}/status; ls -l /proc/{pid}/fd; ps -eo pid,pgid,stat,args | grep -v grep | grep -E 'sleep|kill|git'")]).output().unwrap();
+                let o = process("sh").args(["-c", &format!("type -a kill; /usr/bin/kill --version; echo ---; /usr/bin/kill -TERM -{pid}; echo rc=$?; sleep 0.3; ps -p {pid} -o pid,stat,args; echo ---; /usr/bin/kill -s TERM -- -{pid}; echo rc=$?; sleep 0.3; ps -p {pid} -o pid,stat,args")]).output().unwrap();
                 eprintln!("DIAG2 {}", String::from_utf8_lossy(&o.stdout));
             }
             stop_all();
